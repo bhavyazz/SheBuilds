@@ -7,7 +7,9 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "node server/index.js",
     "client": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "eval": "node server/eval/run-eval.js",
+    "test:sms": "node server/eval/test-sms.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -15,8 +17,11 @@
     "express": "^4.21.0",
     "express-rate-limit": "^7.4.0",
     "groq-sdk": "^0.8.0",
+    "jspdf": "^4.2.1",
+    "minisearch": "^7.2.0",
     "multer": "^2.1.1",
-    "pdfjs-dist": "^5.6.205"
+    "pdfjs-dist": "^5.6.205",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "concurrently": "^9.0.0",

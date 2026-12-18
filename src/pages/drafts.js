@@ -1,3 +1,5 @@
+import { renderCitationBadges } from '../components/citations.js';
+
 export function renderDrafts(root) {
   root.innerHTML = `
     <div class="page-container fade-in">
@@ -58,9 +60,11 @@ async function generateDraft() {
       body: JSON.stringify({ type, details }),
     });
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Server error');
 
     output.innerHTML = `
       <div class="draft-output">${escapeHtml(data.draft || 'No draft generated.')}</div>
+      ${data.citations?.citations?.length ? renderCitationBadges(data.citations.citations) : ''}
       <div style="margin-top: 12px; display: flex; gap: 8px;">
         <button class="btn btn-secondary" id="copy-draft">Copy to Clipboard</button>
         <button class="btn btn-secondary" id="download-draft">Download as Text</button>

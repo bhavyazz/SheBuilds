@@ -157,6 +157,7 @@ async function translateNormal() {
   try {
     const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, sourceLang, targetLang }) });
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Server error');
     output.textContent = data.translated || 'No translation returned.';
   } catch (err) { output.textContent = `Error: ${err.message}`; }
 
@@ -179,6 +180,10 @@ async function translateStreaming() {
 
   try {
     const response = await fetch('/api/translate/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, sourceLang, targetLang }) });
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error || 'Server error');
+    }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';

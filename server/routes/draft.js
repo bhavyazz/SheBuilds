@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import groq, { MODEL } from '../groq.js';
+import { groqCall } from '../utils/groq-helper.js';
+import { buildRagContext, verifyCitations } from '../utils/rag.js';
+import { LEGAL_DISCLAIMER } from '../utils/prompts.js';
 
 export const draftRouter = Router();
 
@@ -25,17 +27,19 @@ draftRouter.post('/', async (req, res) => {
   if (!type || !details) return res.status(400).json({ error: 'type and details required' });
 
   try {
-    const response = await groq.chat.completions.create({
-      model: MODEL,
+    const { promptBlock } = buildRagContext(`${type} ${details}`, 6);
+    const response = await groqCall({
       messages: [
-        { role: 'system', content: DRAFT_SYSTEM },
-        { role: 'user', content: `Generate a ${type.replace(/_/g, ' ')} based on these details:\n\n${details}\n\nFormat it as a complete, properly structured legal document ready for review.` }
+        { role: 'system', content: `${DRAFT_SYSTEM}\n\n${promptBlock}` },
+        { role: 'user', content: `Generate a ${type.replace(/_/g, ' ')} based on these details:\n\n${details}\n\nFormat it as a complete, properly structured legal document ready for review. End with: ${LEGAL_DISCLAIMER}` }
       ],
       max_tokens: 4096,
       temperature: 0.2,
     });
 
-    res.json({ draft: response.choices[0]?.message?.content || '' });
+    const draft = response.choices[0]?.message?.content || '';
+    const verification = verifyCitations(draft);
+    res.json({ draft, citations: verification });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

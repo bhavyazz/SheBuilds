@@ -27,6 +27,7 @@ function renderAidContent(data) {
   const content = document.getElementById('aid-content');
 
   const sections = [
+    { id: 'nearest', label: 'Nearest Help', data: null },
     { id: 'emergency', label: 'Emergency', data: data.emergency },
     { id: 'my-contacts', label: 'My Contacts', data: null },
     { id: 'national', label: 'National Bodies', data: data.national },
@@ -36,6 +37,8 @@ function renderAidContent(data) {
   ];
 
   let activeTab = 'emergency';
+  let userLocation = null;
+  let locStatus = '';
 
   function renderTabs() {
     tabs.innerHTML = sections.map(s => `
@@ -50,6 +53,11 @@ function renderAidContent(data) {
   function renderSection() {
     const section = sections.find(s => s.id === activeTab);
     if (!section) return;
+
+    if (activeTab === 'nearest') {
+      renderNearestHelp();
+      return;
+    }
 
     if (activeTab === 'my-contacts') {
       renderMyContacts();
@@ -94,9 +102,115 @@ function renderAidContent(data) {
     }
   }
 
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function renderNearestHelp() {
+    const entries = [
+      ...(data.national || []).map((x) => ({ ...x, category: 'National Body / Sakhi' })),
+      ...(data.state_commissions || []).map((x) => ({ ...x, category: `State Commission (${x.state})` })),
+      ...(data.emergency || []).filter((x) => /sakhi|one stop|nalsa/i.test(x.name || '')).map((x) => ({ ...x, category: 'Helpline / Centre' })),
+    ];
+
+    const withDist = entries.map((item) => {
+      const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
+      const distKm = hasCoords && userLocation ? haversineKm(userLocation.lat, userLocation.lng, item.lat, item.lng) : null;
+      return { ...item, hasCoords, distKm };
+    });
+
+    withDist.sort((a, b) => {
+      if (a.distKm !== null && b.distKm !== null) return a.distKm - b.distKm;
+      if (a.distKm !== null) return -1;
+      if (b.distKm !== null) return 1;
+      return 0;
+    });
+
+    content.innerHTML = `
+      <div class="card" style="padding:18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:2px;">Nearest NALSA, State Commission &amp; Sakhi Centres</h3>
+          <p style="font-size:0.76rem;color:#6b7280;">${locStatus || 'Tap "Use My Location" to sort centres with verified coordinates by distance.'}</p>
+        </div>
+        <button class="btn btn-primary" id="locate-help-btn" style="font-size:0.78rem;padding:8px 16px;">Use My Location</button>
+      </div>
+      <div class="card-grid">
+        ${withDist.map((item) => {
+          const phone = item.number || item.phone || '15100';
+          const query = encodeURIComponent(`${item.name || ''} ${item.state || ''} India`.trim());
+          const dirUrl = item.hasCoords
+            ? `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`
+            : `https://www.google.com/maps/search/?api=1&query=${query}`;
+          return `
+            <div class="resource-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                <span style="font-size:0.65rem;font-weight:700;text-transform:uppercase;color:#6366f1;">${item.category}</span>
+                ${item.distKm !== null
+                  ? `<span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#f0fdf4;color:#166534;">${item.distKm.toFixed(1)} km</span>`
+                  : `<span style="font-size:0.65rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#fffbeb;color:#92400e;">Location not verified</span>`}
+              </div>
+              <div class="resource-name">${item.name}</div>
+              <div class="resource-desc">${item.description || (item.state ? `State Commission for Women — ${item.state}` : '')}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+                <a href="tel:${phone}" class="resource-phone">Call ${phone}</a>
+                <a href="${dirUrl}" target="_blank" rel="noopener" class="resource-link">Directions →</a>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    document.getElementById('locate-help-btn')?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        locStatus = 'Geolocation is not supported in this browser.';
+        renderNearestHelp();
+        return;
+      }
+      locStatus = 'Requesting location...';
+      renderNearestHelp();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          locStatus = 'Sorted by distance from your current location.';
+          renderNearestHelp();
+        },
+        () => {
+          locStatus = 'Location permission denied or timed out. Showing unverified entries.';
+          renderNearestHelp();
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
+      );
+    });
+  }
+
   function renderMyContacts() {
     const contacts = getCustomContacts();
+    const trusted = window.NyayaContact?.getTrustedContact?.();
     content.innerHTML = `
+      <div class="card" style="padding:20px;margin-bottom:16px;border-left:4px solid #dc2626;">
+        <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:4px;">Primary Trusted Contact (One-Tap Emergency Alert)</h3>
+        <p style="font-size:0.74rem;color:#6b7280;margin-bottom:12px;">Stored only in this browser. Used when you tap "Alert my contact" in an emergency banner.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+          <div>
+            <label style="font-size:0.68rem;font-weight:600;color:#6b7280;display:block;margin-bottom:4px;">Name</label>
+            <input class="input" id="tc-edit-name" placeholder="Trusted person name" value="${trusted?.name || ''}" />
+          </div>
+          <div>
+            <label style="font-size:0.68rem;font-weight:600;color:#6b7280;display:block;margin-bottom:4px;">Phone Number</label>
+            <input class="input" id="tc-edit-phone" placeholder="+91 98765 43210" value="${trusted?.phone || ''}" />
+          </div>
+          <button class="btn btn-primary" id="save-trusted-btn" style="padding:10px 18px;">Save</button>
+        </div>
+        <p id="tc-edit-status" style="font-size:0.72rem;margin-top:6px;color:#6b7280;"></p>
+      </div>
       <div style="margin-bottom: 16px;">
         <div class="card" style="padding: 20px;">
           <h3 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 12px;">Add Emergency Contact</h3>
@@ -148,6 +262,18 @@ function renderAidContent(data) {
         </div>
       `}
     `;
+
+    document.getElementById('save-trusted-btn')?.addEventListener('click', () => {
+      const name = document.getElementById('tc-edit-name')?.value.trim();
+      const phone = document.getElementById('tc-edit-phone')?.value.trim();
+      const status = document.getElementById('tc-edit-status');
+      const res = window.NyayaContact?.saveTrustedContact?.(name, phone);
+      if (!res?.ok) {
+        if (status) { status.textContent = res?.error || 'Invalid contact.'; status.style.color = '#dc2626'; }
+        return;
+      }
+      if (status) { status.textContent = `✓ Saved trusted contact: ${res.contact.name} (${res.contact.phone})`; status.style.color = '#166534'; }
+    });
 
     document.getElementById('ec-add-btn')?.addEventListener('click', () => {
       const name = document.getElementById('ec-name')?.value.trim();

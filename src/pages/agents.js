@@ -2,6 +2,35 @@
    Case Analysis Dashboard — Upload, Tabs, Precedents detail
    Agents pipeline moved to deploy-agents.js
    ═══════════════════════════════════════════════════════════════ */
+import { runClientOcr } from '../utils/ocr.js';
+import { exportEvidenceReceiptPdf } from '../utils/pdf.js';
+
+const RECEIPT_STORAGE_KEY = 'nyaya_evidence_receipts';
+
+async function computeFileSha256(file) {
+  const buf = await file.arrayBuffer();
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function loadStoredReceipts() {
+  try {
+    return JSON.parse(localStorage.getItem(RECEIPT_STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveReceiptToStorage(receiptId, receipt) {
+  try {
+    const all = loadStoredReceipts();
+    all[receiptId] = receipt;
+    localStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(all));
+  } catch {}
+}
+import { exportChronologyPdf } from '../utils/pdf.js';
 
 const CASE_TABS = [
   { id: 'upload', label: 'Upload Case', icon: 'U' },
@@ -10,6 +39,7 @@ const CASE_TABS = [
   { id: 'strength', label: 'Case Strength', icon: 'S' },
   { id: 'precedents', label: 'Precedents', icon: 'P' },
   { id: 'timeline', label: 'Timeline', icon: 'T' },
+  { id: 'chronology', label: 'Chronology', icon: 'C' },
   { id: 'legalhelp', label: 'Legal Help', icon: 'L' },
   { id: 'evidence', label: 'Evidence', icon: 'E' },
 ];
@@ -35,7 +65,20 @@ let state = {
   uploadError: '',
 };
 
-export function renderAgents(root) {
+export async function renderAgents(root) {
+  window._resetAnalysis = () => {
+    state = {
+      caseText: '',
+      activeTab: 'upload',
+      tabData: {},
+      tabLoading: {},
+      selectedCourt: 'district',
+      selectedPrecedent: null,
+      evidenceFiles: [],
+      uploadError: '',
+    };
+    render();
+  };
   root.innerHTML = `<div class="page-container fade-in" id="case-root"></div>`;
   render();
 }
@@ -54,6 +97,7 @@ function render() {
       ${state.caseText ? `
         <div style="display: flex; gap: 8px;">
           <span style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 24px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.68rem; font-weight: 600; color: #166534;">Case Loaded</span>
+          <button class="btn btn-secondary" onclick="window._resetAnalysis && window._resetAnalysis()" style="font-size: 0.78rem; padding: 6px 16px;">Reset</button>
           <button class="btn btn-primary" onclick="navigateTo('deploy-agents')" style="font-size: 0.78rem; padding: 6px 16px;">Deploy Agents</button>
         </div>
       ` : ''}
@@ -130,6 +174,7 @@ function renderTabContent() {
       if (ta?.value.trim().length < 10) return alert('Please describe your case in more detail.');
       state.caseText = ta.value.trim();
       window.NyayaState.caseContext = state.caseText;
+      try { localStorage.setItem('nyaya_last_case_context', state.caseText); } catch {}
       state.activeTab = 'overview';
       render();
       loadTab('overview');
@@ -177,6 +222,7 @@ function renderTabData(tab, data) {
     case 'strength': return renderStrength(data);
     case 'precedents': return renderPrecedents(data);
     case 'timeline': return renderTimeline(data);
+    case 'chronology': return renderChronology(data);
     case 'legalhelp': return renderLegalHelp(data);
     case 'evidence': return renderEvidence();
     default: return '<p>No data</p>';
@@ -362,21 +408,24 @@ async function loadTab(tab) {
   render();
 
   try {
-    const body = { tab, caseDescription: getFullCaseContext() };
+    const endpoint = tab === 'chronology' ? '/api/agents/chronology' : '/api/agents/tab';
+    const body = tab === 'chronology' ? { caseDescription: getFullCaseContext() } : { tab, caseDescription: getFullCaseContext() };
     if (tab === 'timeline') body.court = state.selectedCourt;
-    const res = await fetch('/api/agents/tab', {
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     const json = await res.json();
 
+    const payload = tab === 'chronology' ? json.chronology : json.data;
     if (json.error) {
       state.tabData[tab] = { _error: json.error };
-    } else if (!json.data || Object.keys(json.data).length === 0) {
+    } else if (!payload || Object.keys(payload).length === 0) {
       state.tabData[tab] = { _error: 'AI returned empty results. This may be due to API rate limits. Please try again in a few minutes.' };
     } else {
-      state.tabData[tab] = json.data;
+      state.tabData[tab] = payload;
+      if (tab === 'chronology') window.NyayaState.chronology = payload;
     }
   } catch (e) {
     state.tabData[tab] = { _error: `Network error: ${e.message}` };
@@ -436,6 +485,21 @@ async function handleFile(file) {
       return;
     }
     if (data.warning && !data.text) {
+      if (dropZone) dropZone.innerHTML = `<div class="loading-spinner" style="margin:0 auto 8px;"></div><p style="color:#6366f1;font-size:0.82rem;">Scanned document detected — running client-side OCR (hin+eng)... <span id="ocr-pct">0%</span></p>`;
+      try {
+        const ocrText = await runClientOcr(file, (pct) => {
+          const el = document.getElementById('ocr-pct');
+          if (el) el.textContent = `${pct}%`;
+        });
+        if (ocrText) {
+          ta.value = ocrText;
+          state.uploadError = '';
+          if (dropZone) dropZone.innerHTML = `<p style="color:#059669;font-size:0.82rem;font-weight:600;">OCR extracted text from ${file.name} (${ocrText.length} chars)</p>`;
+          return;
+        }
+      } catch (ocrErr) {
+        console.warn('OCR failed:', ocrErr);
+      }
       if (dropZone) dropZone.innerHTML = `<p style="color:#d97706;font-size:0.82rem;">${data.warning}</p>`;
       return;
     }
@@ -465,12 +529,33 @@ function renderEvidence() {
       <p style="font-size:0.72rem;color:#d1d5db;margin-top:4px;">PDF, TXT, DOC, JPG, PNG — up to 10 files, 10MB each</p>
     </div>
     <div id="evidence-status"></div>
-    ${state.evidenceFiles.length ? `<div style="display:flex;flex-direction:column;gap:8px;">
-      ${state.evidenceFiles.map((f, i) => `<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:white;">
-        <div style="width:32px;height:32px;border-radius:8px;background:${f.type==='image'?'#dbeafe':'#eef2ff'};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:0.65rem;font-weight:800;color:${f.type==='image'?'#2563eb':'#6366f1'};">${f.type==='image'?'IMG':f.filename?.split('.').pop()?.toUpperCase()||'F'}</span></div>
-        <div style="flex:1;min-width:0;"><p style="font-size:0.82rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.filename}</p><p style="font-size:0.68rem;color:#9ca3af;">${(f.size/1024).toFixed(1)} KB${f.pages?' / '+f.pages+' pages':''}${f.extractedText?' / text extracted':''}</p></div>
-        <button style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:0.9rem;padding:4px;" onclick="window._removeEvidence(${i})">✕</button>
-      </div>`).join('')}
+    ${state.evidenceFiles.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
+      ${state.evidenceFiles.map((f, i) => `
+        <div style="padding:14px;border:1px solid #e5e7eb;border-radius:12px;background:white;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:${f.type==='image'?'#dbeafe':'#eef2ff'};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:0.65rem;font-weight:800;color:${f.type==='image'?'#2563eb':'#6366f1'};">${f.type==='image'?'IMG':f.filename?.split('.').pop()?.toUpperCase()||'F'}</span></div>
+            <div style="flex:1;min-width:0;">
+              <p style="font-size:0.84rem;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.filename}</p>
+              <p style="font-size:0.7rem;color:#6b7280;">${(f.size/1024).toFixed(1)} KB${f.pages?' / '+f.pages+' pages':''}${f.extractedText?' / text extracted':''} • Uploaded: ${f.uploadedAt ? new Date(f.uploadedAt).toLocaleString() : 'N/A'}</p>
+            </div>
+            <button style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:0.9rem;padding:4px;" onclick="window._removeEvidence(${i})" title="Remove">✕</button>
+          </div>
+          ${f.sha256 ? `
+            <div style="margin-top:10px;padding:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:2px;">SHA-256 Fingerprint (Computed in Browser)</div>
+              <code style="font-size:0.7rem;color:#111827;word-break:break-all;">${f.sha256}</code>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+                <input type="file" id="verify-input-${i}" style="display:none;" />
+                <button type="button" class="btn btn-secondary" style="font-size:0.7rem;padding:5px 10px;" onclick="document.getElementById('verify-input-${i}')?.click()">Verify file</button>
+                <button type="button" class="btn btn-secondary" style="font-size:0.7rem;padding:5px 10px;" onclick="window._downloadEvidenceReceipt(${i})">Download receipt</button>
+                <span id="verify-status-${i}" style="font-size:0.72rem;font-weight:700;${f.verifyStatus === 'match' ? 'color:#166534;' : f.verifyStatus === 'mismatch' ? 'color:#dc2626;' : 'color:#6b7280;'}">
+                  ${f.verifyStatus === 'match' ? 'Matches receipt' : f.verifyStatus === 'mismatch' ? 'Does not match receipt.' : ''}
+                </span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `).join('')}
     </div>` : ''}
   `;
 }
@@ -484,18 +569,72 @@ function bindEvidenceHandlers() {
   drop.addEventListener('dragleave', () => { drop.style.borderColor = '#e5e7eb'; });
   drop.addEventListener('drop', e => { e.preventDefault(); drop.style.borderColor = '#e5e7eb'; uploadEvidence(e.dataTransfer.files); });
   input.addEventListener('change', e => uploadEvidence(e.target.files));
+
+  state.evidenceFiles.forEach((f, idx) => {
+    const vInput = document.getElementById(`verify-input-${idx}`);
+    if (!vInput || vInput.dataset.bound) return;
+    vInput.dataset.bound = '1';
+    vInput.addEventListener('change', async (e) => {
+      const picked = e.target.files?.[0];
+      if (!picked) return;
+      const statusEl = document.getElementById(`verify-status-${idx}`);
+      if (statusEl) { statusEl.textContent = 'Verifying...'; statusEl.style.color = '#6b7280'; }
+      try {
+        const recomputed = await computeFileSha256(picked);
+        const stored = loadStoredReceipts()[f.receiptId]?.sha256 || f.sha256;
+        const matches = Boolean(stored && recomputed === stored);
+        f.verifyStatus = matches ? 'match' : 'mismatch';
+        if (statusEl) {
+          statusEl.textContent = matches ? 'Matches receipt' : 'Does not match receipt.';
+          statusEl.style.color = matches ? '#166534' : '#dc2626';
+        }
+      } catch {
+        if (statusEl) { statusEl.textContent = 'Verification error'; statusEl.style.color = '#dc2626'; }
+      }
+      vInput.value = '';
+    });
+  });
 }
 
 async function uploadEvidence(fileList) {
   if (!fileList || !fileList.length) return;
   const statusEl = document.getElementById('evidence-status');
-  if (statusEl) statusEl.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><div class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></div><span style="font-size:0.78rem;color:#6b7280;">Uploading ${fileList.length} file(s)...</span></div>`;
+  if (statusEl) statusEl.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><div class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></div><span style="font-size:0.78rem;color:#6b7280;">Computing SHA-256 &amp; uploading ${fileList.length} file(s)...</span></div>`;
   try {
+    // 1. Compute SHA-256 in the browser on original file bytes BEFORE any extraction/upload
+    const localReceipts = [];
+    for (const f of fileList) {
+      const sha256 = await computeFileSha256(f);
+      const uploadedAt = new Date().toISOString();
+      const receiptId = `${f.name}_${uploadedAt}_${Math.random().toString(36).slice(2, 8)}`;
+      const receipt = { filename: f.name, size: f.size, sha256, uploadedAt };
+      saveReceiptToStorage(receiptId, receipt);
+      localReceipts.push({ receiptId, ...receipt });
+    }
+
     const fd = new FormData();
     for (const f of fileList) fd.append('files', f);
     const res = await fetch('/api/upload/evidence', { method: 'POST', body: fd });
     const data = await res.json();
     if (!res.ok || data.error) { if (statusEl) statusEl.innerHTML = `<p style="color:#dc2626;font-size:0.78rem;margin-bottom:12px;">${data.error}</p>`; return; }
+    // Run client-side OCR (hin+eng) for any uploaded image or scanned PDF without extracted text
+    for (let i = 0; i < (data.files || []).length; i++) {
+      const entry = data.files[i];
+      const rawFile = fileList[i];
+      const receipt = localReceipts[i];
+      if (receipt) {
+        entry.receiptId = receipt.receiptId;
+        entry.sha256 = receipt.sha256;
+        entry.uploadedAt = receipt.uploadedAt;
+      }
+      if (!entry.extractedText && rawFile && (entry.type === 'image' || rawFile.name.toLowerCase().endsWith('.pdf'))) {
+        if (statusEl) statusEl.innerHTML = `<p style="color:#6366f1;font-size:0.78rem;margin-bottom:12px;">Running client-side OCR (hin+eng) on ${entry.filename}...</p>`;
+        try {
+          const ocrText = await runClientOcr(rawFile);
+          if (ocrText) entry.extractedText = ocrText;
+        } catch (ocrErr) { console.warn('Evidence OCR skipped:', ocrErr); }
+      }
+    }
     state.evidenceFiles.push(...(data.files || []));
     // Clear all cached analysis so next tab visit re-analyzes with evidence
     state.tabData = {};
@@ -507,6 +646,17 @@ async function uploadEvidence(fileList) {
     if (statusEl) statusEl.innerHTML = `<p style="color:#dc2626;font-size:0.78rem;margin-bottom:12px;">Upload failed: ${err.message}</p>`;
   }
 }
+
+window._downloadEvidenceReceipt = (idx) => {
+  const f = state.evidenceFiles[idx];
+  if (!f) return;
+  exportEvidenceReceiptPdf({
+    filename: f.filename,
+    size: f.size,
+    sha256: f.sha256,
+    uploadedAt: f.uploadedAt,
+  });
+};
 
 window._removeEvidence = (idx) => {
   state.evidenceFiles.splice(idx, 1);
@@ -535,6 +685,55 @@ window._closePrecedent = () => {
   state.selectedPrecedent = null;
   render();
 };
+
+function renderChronology(d) {
+  const incidents = d.incidents || [];
+  window._exportChronologyPdf = () => exportChronologyPdf(d, state.caseText);
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <span style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#6366f1;">Court-Ready Chronology</span>
+        <p style="font-size:0.75rem;color:#6b7280;margin-top:2px;">Dated incidents, mapped sections, and flagged evidence gaps.</p>
+      </div>
+      <button class="btn btn-primary" style="font-size:0.75rem;padding:8px 16px;" onclick="window._exportChronologyPdf && window._exportChronologyPdf()">Export Chronology PDF</button>
+    </div>
+
+    ${incidents.length === 0 ? `<p style="color:#6b7280;font-size:0.84rem;">No dated incidents detected. Add dates or timeframes to your narrative.</p>` : `
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+          <thead>
+            <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;text-align:left;">
+              <th style="padding:10px;">Date</th>
+              <th style="padding:10px;">Incident</th>
+              <th style="padding:10px;">Evidence Available</th>
+              <th style="padding:10px;">Relevant Section</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${incidents.map(inc => `
+              <tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:10px;font-weight:700;white-space:nowrap;vertical-align:top;">${inc.date || 'TBD'}</td>
+                <td style="padding:10px;vertical-align:top;">
+                  <div>${inc.incident || ''}</div>
+                  ${inc.gap_warning ? `<div style="margin-top:6px;padding:6px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:0.72rem;color:#92400e;">⚠ ${inc.gap_warning}</div>` : ''}
+                </td>
+                <td style="padding:10px;vertical-align:top;color:#4b5563;">${inc.evidence_available || 'None mentioned'}</td>
+                <td style="padding:10px;vertical-align:top;"><span class="law-tag">${inc.relevant_section || 'Review'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `}
+
+    ${(d.missing_evidence_summary || []).length ? `
+      <div style="margin-top:16px;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+        <p style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#92400e;margin-bottom:6px;">Evidence Gaps & Suggestions</p>
+        ${d.missing_evidence_summary.map(s => `<p style="font-size:0.78rem;color:#92400e;margin:3px 0;">• ${s}</p>`).join('')}
+      </div>
+    ` : ''}
+  `;
+}
 
 function renderLegalHelp(d) {
   const typeColors = { government: '#059669', ngo: '#7c3aed', helpline: '#dc2626', platform: '#3b82f6', directory: '#6366f1', pro_bono: '#059669' };

@@ -1,0 +1,89 @@
+{
+  "note": "Portal URLs must be verified before use. Each entry is marked verified: false until manually checked.",
+  "portals": [
+    {
+      "state": "National (Cyber Crime)",
+      "portal_name": "National Cyber Crime Reporting Portal",
+      "url": "https://cybercrime.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "National (CCTNS)",
+      "portal_name": "Digital Police Citizen Portal (CCTNS)",
+      "url": "https://digitalpolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Delhi",
+      "portal_name": "Delhi Police Citizen Services / e-FIR",
+      "url": "https://delhipolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Maharashtra",
+      "portal_name": "Maharashtra Police Citizen Portal",
+      "url": "https://citizen.mahapolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Karnataka",
+      "portal_name": "Karnataka State Police Citizen Portal (KSP)",
+      "url": "https://ksp.karnataka.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Tamil Nadu",
+      "portal_name": "Tamil Nadu Police Citizen Portal",
+      "url": "https://eservices.tnpolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Telangana",
+      "portal_name": "Telangana State Police Citizen Portal",
+      "url": "https://www.tspolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Uttar Pradesh",
+      "portal_name": "UP Police Citizen Services (e-FIR)",
+      "url": "https://uppolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "West Bengal",
+      "portal_name": "West Bengal Police Citizen Portal",
+      "url": "https://wbpolice.gov.in/",
+      "supports_efir": false,
+      "verified": false
+    },
+    {
+      "state": "Gujarat",
+      "portal_name": "Gujarat Police Citizen Portal (e-GujCop)",
+      "url": "https://gujhome.gujarat.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Rajasthan",
+      "portal_name": "Rajasthan Police Citizen Portal",
+      "url": "https://police.rajasthan.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    },
+    {
+      "state": "Kerala",
+      "portal_name": "Kerala Police Thuna / Citizen Portal",
+      "url": "https://thuna.keralapolice.gov.in/",
+      "supports_efir": true,
+      "verified": false
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import groq, { MODEL } from '../groq.js';
+import { groqCall, FAST_MODEL } from '../utils/groq-helper.js';
 
 export const translateRouter = Router();
 
@@ -14,8 +15,7 @@ translateRouter.post('/', async (req, res) => {
   }
 
   try {
-    const response = await groq.chat.completions.create({
-      model: MODEL,
+    const response = await groqCall({
       messages: [
         {
           role: 'system',
@@ -56,8 +56,7 @@ translateRouter.post('/stream', async (req, res) => {
   res.setHeader('Connection', 'keep-alive');
 
   try {
-    const stream = await groq.chat.completions.create({
-      model: MODEL,
+    const stream = await groqCall({
       stream: true,
       messages: [
         {
@@ -92,8 +91,7 @@ translateRouter.post('/summarize', async (req, res) => {
   if (!text || text.length < 20) return res.status(400).json({ error: 'Please provide at least a few sentences to summarize.' });
 
   try {
-    const response = await groq.chat.completions.create({
-      model: MODEL,
+    const response = await groqCall({
       messages: [
         {
           role: 'system',
@@ -133,8 +131,8 @@ ${text.slice(0, 6000)}`
     // Fallback on rate limit
     if (err.status === 429 || (err.message && err.message.includes('429'))) {
       try {
-        const fallback = await groq.chat.completions.create({
-          model: 'llama-3.1-8b-instant',
+        const fallback = await groqCall({
+          model: FAST_MODEL,
           messages: [
             { role: 'system', content: 'Summarize this legal document in simple language. Return ONLY valid JSON with keys: title, document_type, plain_summary, key_points (array), legal_terms (array of {term, meaning}), action_required, severity.' },
             { role: 'user', content: text.slice(0, 4000) }

@@ -220,7 +220,7 @@ function renderMythCards(myths) {
           <p style="font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #9ca3af; margin-bottom: 4px;">Your Score</p>
           <p style="font-size: 2rem; font-weight: 900; color: #111827;">${correctGuesses} / ${totalRevealed}</p>
           <p style="font-size: 0.78rem; color: #6b7280;">${correctGuesses === totalRevealed ? 'Perfect score! You know your rights well.' : correctGuesses > totalRevealed / 2 ? 'Good knowledge! Keep learning.' : 'Many common myths caught you — share this page to spread awareness.'}</p>
-          ${totalRevealed >= 5 ? `<button class="btn btn-primary" style="margin-top: 12px; font-size: 0.78rem;" onclick="revealed.clear(); guesses = {}; renderAll();">Reset Quiz</button>` : ''}
+          ${totalRevealed >= 5 ? `<button class="btn btn-primary" style="margin-top: 12px; font-size: 0.78rem;" id="reset-quiz-btn">Reset Quiz</button>` : ''}
         </div>
       ` : ''}
     `;
@@ -239,6 +239,13 @@ function renderMythCards(myths) {
     // Bind search
     document.getElementById('myth-search')?.addEventListener('input', (e) => {
       searchTerm = e.target.value;
+      renderAll();
+    });
+
+    // Bind reset
+    document.getElementById('reset-quiz-btn')?.addEventListener('click', () => {
+      revealed.clear();
+      Object.keys(guesses).forEach(k => delete guesses[k]);
       renderAll();
     });
 

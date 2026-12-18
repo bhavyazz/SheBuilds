@@ -1,0 +1,203 @@
+[
+  {
+    "id": "pwdva-3",
+    "act": "PWDVA 2005",
+    "section": "Section 3",
+    "title": "Definition of Domestic Violence",
+    "text_summary": "Defines domestic violence broadly to include physical, sexual, verbal, emotional, and economic abuse, as well as harassment for dowry or unlawful demands.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "pwdva-17",
+    "act": "PWDVA 2005",
+    "section": "Section 17",
+    "title": "Right to Reside in a Shared Household",
+    "text_summary": "Every woman in a domestic relationship has the right to reside in the shared household, whether or not she has any right, title, or beneficial interest in it.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "pwdva-18",
+    "act": "PWDVA 2005",
+    "section": "Section 18",
+    "title": "Protection Orders",
+    "text_summary": "Magistrate may prohibit the respondent from committing domestic violence, aiding abuse, entering the workplace/school, or communicating with the aggrieved woman.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "pwdva-19",
+    "act": "PWDVA 2005",
+    "section": "Section 19",
+    "title": "Residence Orders",
+    "text_summary": "Magistrate may restrain dispossession from the shared household, direct the respondent to remove himself, or secure alternative accommodation.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "pwdva-20",
+    "act": "PWDVA 2005",
+    "section": "Section 20",
+    "title": "Monetary Reliefs",
+    "text_summary": "Magistrate may direct the respondent to pay monetary relief for loss of earnings, medical expenses, loss due to destruction of property, and maintenance.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "pwdva-21",
+    "act": "PWDVA 2005",
+    "section": "Section 21",
+    "title": "Custody Orders",
+    "text_summary": "Magistrate may grant temporary custody of any child or children to the aggrieved person or the person making an application on her behalf.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/15436"
+  },
+  {
+    "id": "posh-4",
+    "act": "POSH Act 2013",
+    "section": "Section 4",
+    "title": "Constitution of Internal Complaints Committee (ICC)",
+    "text_summary": "Every employer of a workplace with 10 or more employees must constitute an Internal Complaints Committee presided over by a senior woman employee.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/2104"
+  },
+  {
+    "id": "posh-9",
+    "act": "POSH Act 2013",
+    "section": "Section 9",
+    "title": "Complaint of Sexual Harassment",
+    "text_summary": "An aggrieved woman may make a written complaint of sexual harassment at the workplace to the Internal Committee or Local Committee within 3 months of the incident (extendable by 3 months).",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/2104"
+  },
+  {
+    "id": "posh-12",
+    "act": "POSH Act 2013",
+    "section": "Section 12",
+    "title": "Action During Pendency of Inquiry",
+    "text_summary": "During inquiry, the committee may recommend transfer of the aggrieved woman or respondent, or grant up to 3 months paid leave to the aggrieved woman.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/2104"
+  },
+  {
+    "id": "bns-85",
+    "act": "BNS 2023",
+    "section": "BNS Section 85",
+    "title": "Husband or Relative of Husband Subjecting Woman to Cruelty",
+    "text_summary": "Replaces IPC 498A. Punishes husband or his relative who subjects a woman to cruelty with imprisonment up to 3 years and fine.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-86",
+    "act": "BNS 2023",
+    "section": "BNS Section 86",
+    "title": "Cruelty Defined",
+    "text_summary": "Defines cruelty for BNS 85 as willful conduct likely to drive a woman to suicide or cause grave injury, or harassment for unlawful demand of property or valuable security.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-80",
+    "act": "BNS 2023",
+    "section": "BNS Section 80",
+    "title": "Dowry Death",
+    "text_summary": "Replaces IPC 304B. Where death of a woman occurs by burns, bodily injury, or abnormal circumstances within 7 years of marriage after cruelty/harassment for dowry.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-74",
+    "act": "BNS 2023",
+    "section": "BNS Section 74",
+    "title": "Assault or Criminal Force to Woman with Intent to Outrage Modesty",
+    "text_summary": "Replaces IPC 354. Punishes assault or criminal force to any woman intending to outrage or knowing it likely to outrage her modesty.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-75",
+    "act": "BNS 2023",
+    "section": "BNS Section 75",
+    "title": "Sexual Harassment",
+    "text_summary": "Replaces IPC 354A. Covers unwelcome physical contact, sexual advances, demand for sexual favours, showing pornography against will, or sexually coloured remarks.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-77",
+    "act": "BNS 2023",
+    "section": "BNS Section 77",
+    "title": "Voyeurism",
+    "text_summary": "Replaces IPC 354C. Punishes watching, capturing, or disseminating images of a woman engaging in a private act without consent.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-78",
+    "act": "BNS 2023",
+    "section": "BNS Section 78",
+    "title": "Stalking",
+    "text_summary": "Replaces IPC 354D. Covers following a woman or contacting her repeatedly despite clear disinterest, or monitoring her electronic communication.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-79",
+    "act": "BNS 2023",
+    "section": "BNS Section 79",
+    "title": "Word, Gesture or Act Intended to Insult Modesty of a Woman",
+    "text_summary": "Replaces IPC 509. Punishes uttering words, making sounds or gestures, or exhibiting objects intending to insult a woman's modesty.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bns-63-64",
+    "act": "BNS 2023",
+    "section": "BNS Section 63 / 64",
+    "title": "Rape and Punishment for Rape",
+    "text_summary": "Replaces IPC 375/376. Defines rape and prescribes rigorous imprisonment of not less than 10 years, extendable to life.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20062"
+  },
+  {
+    "id": "bnss-144",
+    "act": "BNSS 2023",
+    "section": "BNSS Section 144",
+    "title": "Order for Maintenance of Wives, Children and Parents",
+    "text_summary": "Replaces CrPC 125. Allows a wife (including a divorced woman who has not remarried) unable to maintain herself to claim monthly maintenance regardless of religion.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20099"
+  },
+  {
+    "id": "bnss-173",
+    "act": "BNSS 2023",
+    "section": "BNSS Section 173",
+    "title": "Information in Cognizable Cases (FIR & Zero FIR)",
+    "text_summary": "Replaces CrPC 154. Mandates police to record FIR for cognizable offences irrespective of territorial jurisdiction (Zero FIR) and provide a free copy to the informant.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/20099"
+  },
+  {
+    "id": "hsa-6",
+    "act": "Hindu Succession Act 1956 (2005 Amendment)",
+    "section": "Section 6",
+    "title": "Equal Coparcenary Rights of Daughters",
+    "text_summary": "By birth, a daughter of a coparcener becomes a coparcener in her own right in the same manner as a son, retaining equal rights in ancestral property regardless of marital status.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/1713"
+  },
+  {
+    "id": "hsa-14",
+    "act": "Hindu Succession Act 1956",
+    "section": "Section 14",
+    "title": "Property of a Female Hindu to be Her Absolute Property",
+    "text_summary": "Any property possessed by a female Hindu, whether acquired before or after commencement of the Act, is held by her as full owner and not as a limited owner.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/1713"
+  },
+  {
+    "id": "it-66e",
+    "act": "IT Act 2000",
+    "section": "Section 66E",
+    "title": "Violation of Privacy",
+    "text_summary": "Punishes intentionally capturing, publishing, or transmitting the image of a private area of any person without consent.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/1999"
+  },
+  {
+    "id": "it-67",
+    "act": "IT Act 2000",
+    "section": "Section 67 / 67A",
+    "title": "Publishing or Transmitting Obscene / Sexually Explicit Material",
+    "text_summary": "Punishes publishing or transmitting obscene or sexually explicit material in electronic form.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/1999"
+  },
+  {
+    "id": "dpa-3-4",
+    "act": "Dowry Prohibition Act 1961",
+    "section": "Section 3 & Section 4",
+    "title": "Penalty for Giving, Taking, or Demanding Dowry",
+    "text_summary": "Criminalizes giving, taking, abetting, or demanding dowry directly or indirectly from parents or guardians of a bride or bridegroom.",
+    "source_url": "https://www.indiacode.nic.in/handle/123456789/1556"
+  }
+]
+

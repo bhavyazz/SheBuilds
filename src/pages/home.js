@@ -67,6 +67,23 @@ export function renderHome(root) {
               <p style="font-size: 0.68rem; color: #6b7280;">Legal myths debunked</p>
             </div>
           </div>
+          <div id="home-sms-card" class="card" style="display:none;padding:18px;margin-top:16px;text-align:left;border-left:4px solid #059669;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <p style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#059669;margin-bottom:2px;">Offline SMS Helpline (No Internet Needed)</p>
+                <h3 style="font-size:0.95rem;font-weight:800;color:#111827;">Text us: <a id="home-sms-number" href="#" style="color:#059669;text-decoration:none;"></a></h3>
+                <p style="font-size:0.74rem;color:#4b5563;margin-top:3px;">Text your question or &ldquo;HELP&rdquo; from any basic phone (English, Hindi, Kannada, Tamil, or Telugu) for instant emergency numbers or legal guidance.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="home-metrics-panel" class="card" style="padding:18px;margin-top:16px;text-align:left;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <h3 style="font-size:0.85rem;font-weight:800;color:#111827;">Impact &amp; Accuracy</h3>
+              <span id="home-eval-date" style="font-size:0.68rem;color:#6b7280;">Loading...</span>
+            </div>
+            <div id="home-eval-body" style="font-size:0.78rem;color:#6b7280;">Loading evaluation metrics...</div>
+          </div>
         </div>
       </main>
 
@@ -85,4 +102,62 @@ export function renderHome(root) {
       </footer>
     </div>
   `;
+
+  loadHomeMetrics();
+  loadHomeSmsCard();
+}
+
+async function loadHomeSmsCard() {
+  const card = document.getElementById('home-sms-card');
+  const numLink = document.getElementById('home-sms-number');
+  if (!card || !numLink) return;
+  try {
+    const res = await fetch('/api/data/sms-config');
+    const data = await res.json();
+    if (data?.smsNumber) {
+      numLink.textContent = data.smsNumber;
+      numLink.href = `sms:${data.smsNumber}`;
+      card.style.display = 'block';
+    }
+  } catch {}
+}
+
+async function loadHomeMetrics() {
+  const bodyEl = document.getElementById('home-eval-body');
+  const dateEl = document.getElementById('home-eval-date');
+  if (!bodyEl) return;
+
+  try {
+    const res = await fetch('/api/data/eval');
+    const data = await res.json();
+    if (!data.rows || data.rows.length === 0) {
+      if (dateEl) dateEl.textContent = 'Not yet run';
+      bodyEl.innerHTML = 'Run <code>npm run eval</code> to populate evaluation metrics.';
+      return;
+    }
+    if (dateEl) {
+      dateEl.textContent = data.generated_at
+        ? `Last eval: ${new Date(data.generated_at).toLocaleString()}`
+        : `${data.total_cases} scenarios`;
+    }
+    bodyEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="padding:10px;background:#f0fdf4;border-radius:10px;">
+          <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#166534;">Emergency Recall</div>
+          <div style="font-size:1.15rem;font-weight:900;color:#15803d;margin-top:2px;">${data.emergency_recall_before_pct}% → ${data.emergency_recall_after_pct}%</div>
+        </div>
+        <div style="padding:10px;background:#eef2ff;border-radius:10px;">
+          <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#4338ca;">Citations Verified</div>
+          <div style="font-size:1.15rem;font-weight:900;color:#4f46e5;margin-top:2px;">${data.citations_verified_pct}%</div>
+        </div>
+        <div style="padding:10px;background:#f9fafb;border-radius:10px;">
+          <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#374151;">Path Safety</div>
+          <div style="font-size:1.15rem;font-weight:900;color:#111827;margin-top:2px;">${data.paths_no_blocking_conflict_pct}%</div>
+        </div>
+      </div>
+    `;
+  } catch {
+    if (dateEl) dateEl.textContent = '';
+    bodyEl.innerHTML = 'Run <code>npm run eval</code> to populate evaluation metrics.';
+  }
 }

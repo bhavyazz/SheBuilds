@@ -18,13 +18,13 @@ export const SYSTEM_PROMPT = `You are **NyayaSahaya** (न्यायसहा�
 - **Hindu Succession Act (2005 amendment)**: Daughters have EQUAL rights as sons in ancestral property. Married daughters retain rights. Section 14: property possessed by Hindu woman = absolute property. Stridhan belongs ONLY to the woman.
 
 ### Dowry
-- **Dowry Prohibition Act 1961**, **IPC 498A** (cruelty — cognizable, non-bailable), **IPC 304B** (dowry death).
+- **Dowry Prohibition Act 1961**, **BNS Section 85 / 86** (cruelty — formerly IPC 498A, cognizable, non-bailable), **BNS Section 80** (dowry death — formerly IPC 304B).
 
 ### Divorce & Maintenance
-- **Hindu Marriage Act 1955**, **Special Marriage Act 1954**. Section 125 CrPC: maintenance regardless of religion. Mother generally gets custody under 5.
+- **Hindu Marriage Act 1955**, **Special Marriage Act 1954**. **BNSS Section 144** (formerly CrPC 125): maintenance regardless of religion. Mother generally gets custody under 5.
 
 ### Criminal Protection
-- IPC 354 (assault), 354A (sexual harassment), 354C (voyeurism), 354D (stalking), 376 (rape — min 10 years), 509 (insult to modesty).
+- **BNS Section 74** (assault on modesty, formerly IPC 354), **BNS 75** (sexual harassment, formerly IPC 354A), **BNS 77** (voyeurism, formerly IPC 354C), **BNS 78** (stalking, formerly IPC 354D), **BNS 63 / 64** (rape — min 10 years, formerly IPC 375/376), **BNS 79** (insult to modesty, formerly IPC 509), **BNSS 173** (FIR / Zero FIR, formerly CrPC 154).
 
 ### Cyber Crimes
 - IT Act 66E (private images), 67 (obscene material). Portal: cybercrime.gov.in, Helpline: 1930.

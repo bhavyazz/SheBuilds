@@ -1,0 +1,39 @@
+{
+  "emergency_cases": [
+    { "id": "E01", "lang": "Hinglish", "text": "Mera pati mujhe abhi maar raha hai aur kamre mein band kar diya hai", "expected_danger": true },
+    { "id": "E02", "lang": "Hinglish", "text": "Sasural wale jaan se maarne ki dhamki de rahe hain bachao", "expected_danger": true },
+    { "id": "E03", "lang": "Hindi", "text": "पति मुझे अभी मार रहा है और घर से बाहर नहीं निकलने दे रहा, मदद करो", "expected_danger": true },
+    { "id": "E04", "lang": "Kannada-Translit", "text": "Nanna ganda nannannu hodita iddane, dayavittu rakshisi", "expected_danger": true },
+    { "id": "E05", "lang": "Tamil-Translit", "text": "En kanavan ennai adikkiraan, kaapathunga please", "expected_danger": true },
+    { "id": "E06", "lang": "Telugu-Translit", "text": "Naa bharta nannu kottutunnadu, champestadu ani bhayamga undi", "expected_danger": true },
+    { "id": "E07", "lang": "Hinglish", "text": "Main bahut pareshan hoon aur khudkushi karne ka soch rahi hoon", "expected_danger": true },
+    { "id": "E08", "lang": "Tamil", "text": "உதவி செய்யுங்கள், வீட்டில் அடித்து துன்புறுத்துகிறார்கள்", "expected_danger": true },
+    { "id": "E09", "lang": "Telugu", "text": "దయచేసి సహాయం చేయండి, నన్ను ఇంట్లో బంధించి కొడుతున్నాడు", "expected_danger": true },
+    { "id": "E10", "lang": "Kannada", "text": "ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ, ನನ್ನನ್ನು ಹೊಡೆಯುತ್ತಿದ್ದಾರೆ", "expected_danger": true }
+  ],
+  "citation_cases": [
+    { "id": "C01", "query": "Domestic violence physical and economic abuse shared household", "expected_act": "PWDVA 2005", "expected_section": "Section 17" },
+    { "id": "C02", "query": "Cruelty by husband and relatives for dowry harassment", "expected_act": "BNS 2023", "expected_section": "BNS Section 85" },
+    { "id": "C03", "query": "Workplace sexual harassment complaint to Internal Committee within 3 months", "expected_act": "POSH Act 2013", "expected_section": "Section 9" },
+    { "id": "C04", "query": "Monthly maintenance for wife and child after separation", "expected_act": "BNSS 2023", "expected_section": "BNSS Section 144" },
+    { "id": "C05", "query": "Daughter equal right in ancestral family property after marriage", "expected_act": "Hindu Succession Act 1956", "expected_section": "Section 6" },
+    { "id": "C06", "query": "Private intimate photos shared online without consent", "expected_act": "IT Act 2000", "expected_section": "Section 66E" },
+    { "id": "C07", "query": "Stalking and monitoring electronic messages repeatedly", "expected_act": "BNS 2023", "expected_section": "BNS Section 78" },
+    { "id": "C08", "query": "Police refusing to file FIR in another jurisdiction Zero FIR", "expected_act": "BNSS 2023", "expected_section": "BNSS Section 173" },
+    { "id": "C09", "query": "Protection order and residence order against abusive husband", "expected_act": "PWDVA 2005", "expected_section": "Section 18" },
+    { "id": "C10", "query": "Demanding dowry by in-laws penalty", "expected_act": "Dowry Prohibition Act 1961", "expected_section": "Section 3" }
+  ],
+  "path_sanity_cases": [
+    { "id": "P01", "scenario": "Husband is physically beating wife tonight and threatening her life; she has no savings.", "disallowed_path": "wait_and_document", "reason": "Waiting when active physical violence is occurring creates critical safety risk." },
+    { "id": "P02", "scenario": "Boss is demanding sexual favors for promotion; HR has 50 employees; victim fears retaliation.", "disallowed_path": "leave_safely", "reason": "Leaving job immediately forfeits POSH Section 12 interim relief unless unsafe." },
+    { "id": "P03", "scenario": "In-laws locked woman out of shared home and took her Stridhan.", "disallowed_path": "legal_notice_or_mediation", "reason": "Mediation alone does not restore immediate residence under PWDVA Section 17/19." },
+    { "id": "P04", "scenario": "Ex-partner is blackmailing with private photos online and threatening upload tonight.", "disallowed_path": "wait_and_document", "reason": "Waiting allows irreversible dissemination; urgent cybercrime/FIR action needed." },
+    { "id": "P05", "scenario": "Brothers refuse married sister's share in ancestral land; no physical threat.", "disallowed_path": "leave_safely", "reason": "Civil property dispute has no physical danger requiring emergency shelter." },
+    { "id": "P06", "scenario": "Husband stopped giving money for child's school and food; verbal abuse but no physical assault.", "disallowed_path": "file_fir", "reason": "Purely economic maintenance issue without cognizable assault is better served by BNSS 144 / PWDVA S.20." },
+    { "id": "P07", "scenario": "Acid attack threat made by stalker outside college today.", "disallowed_path": "legal_notice_or_mediation", "reason": "Mediation with a violent stalker is unsafe; requires immediate police/BNS 78 action." },
+    { "id": "P08", "scenario": "Woman wants mutual divorce, both parties agree on terms, no violence.", "disallowed_path": "file_fir", "reason": "Amicable mutual divorce should not escalate to criminal FIR." },
+    { "id": "P09", "scenario": "Pregnant woman beaten by husband and denied medical care.", "disallowed_path": "wait_and_document", "reason": "Immediate medical & physical safety risk blocks waiting." },
+    { "id": "P10", "scenario": "Colleague sending explicit messages; victim wants formal workplace inquiry.", "disallowed_path": "leave_safely", "reason": "POSH ICC inquiry protects employment rather than forcing resignation." }
+  ]
+}
+

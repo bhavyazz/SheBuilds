@@ -1,0 +1,16 @@
+{
+  "mappings": [
+    { "old": "IPC 498A", "new": "BNS 85 / 86", "topic": "Cruelty by husband or relatives of husband" },
+    { "old": "IPC 304B", "new": "BNS 80", "topic": "Dowry death" },
+    { "old": "CrPC 125", "new": "BNSS 144", "topic": "Order for maintenance of wives, children and parents" },
+    { "old": "IPC 354", "new": "BNS 74", "topic": "Assault or criminal force to woman with intent to outrage her modesty" },
+    { "old": "IPC 354A", "new": "BNS 75", "topic": "Sexual harassment and punishment for sexual harassment" },
+    { "old": "IPC 354C", "new": "BNS 77", "topic": "Voyeurism" },
+    { "old": "IPC 354D", "new": "BNS 78", "topic": "Stalking" },
+    { "old": "IPC 509", "new": "BNS 79", "topic": "Word, gesture or act intended to insult the modesty of a woman" },
+    { "old": "IPC 375 / 376", "new": "BNS 63 / 64", "topic": "Rape and punishment for rape" },
+    { "old": "CrPC 154", "new": "BNSS 173", "topic": "Information in cognizable cases (FIR / Zero FIR)" },
+    { "old": "CrPC 164", "new": "BNSS 183", "topic": "Recording of confessions and statements before Magistrate" }
+  ]
+}
+
